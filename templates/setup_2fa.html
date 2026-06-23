@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Setup 2FA{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper" style="max-width: 500px;">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h2>Enable 2FA</h2>
+            <p>Scan the QR code below to configure Two-Factor Authentication</p>
+        </div>
+
+        <div class="totp-setup-container">
+            <p style="font-size: 0.9rem; color: var(--text-secondary);">
+                1. Open your authenticator app (e.g. Google Authenticator, Microsoft Authenticator).<br>
+                2. Scan this QR Code or manually enter the key below:
+            </p>
+
+            <div class="qrcode-box">
+                <img src="{{ qr_code_uri }}" alt="TOTP QR Code">
+            </div>
+
+            <div class="text-secret-container">
+                <span id="secretKeyText">{{ secret }}</span>
+                <button type="button" class="secret-key-btn" id="copyBtn" title="Copy key to clipboard">
+                    <!-- Copy Icon SVG -->
+                    <svg viewBox="0 0 24 24">
+                        <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <form action="{{ url_for('setup_2fa') }}" method="POST" id="verify2FAForm">
+            <!-- CSRF Protection -->
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label for="otp" class="form-label">Verify Code to Activate</label>
+                <input type="text" name="otp" id="otp" class="form-input" required placeholder="000 000" pattern="[0-9]{6}" maxlength="6" style="text-align: center; font-size: 1.25rem; letter-spacing: 0.15em;">
+                <div class="invalid-feedback">Enter the 6-digit verification code.</div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Verify and Enable</button>
+        </form>
+
+        <div class="form-footer">
+            <a href="{{ url_for('dashboard') }}">Cancel & Go to Dashboard</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}2FA Verification{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h2>Two-Factor Auth</h2>
+            <p>Enter the 6-digit code from your authenticator app</p>
+        </div>
+
+        <form action="{{ url_for('login_2fa') }}" method="POST" id="login2FAForm">
+            <!-- CSRF Protection -->
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label for="otp" class="form-label">Authenticator Code (OTP)</label>
+                <input type="text" name="otp" id="otp" class="form-input" required placeholder="000 000" autocomplete="one-time-code" autofocus pattern="[0-9]{6}" maxlength="6" style="text-align: center; font-size: 1.5rem; letter-spacing: 0.2em;">
+                <div class="invalid-feedback">OTP must be a 6-digit number.</div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Verify & Login</button>
+        </form>
+
+        <div class="form-footer">
+            <a href="{{ url_for('login') }}">Back to Login</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

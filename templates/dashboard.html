@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <h2>Dashboard</h2>
+    <p style="color: var(--text-secondary);">Welcome, <strong>{{ username }}</strong>. Manage your secure session and account settings here.</p>
+</div>
+
+<div class="dashboard-grid">
+    <!-- Account Info Card -->
+    <div class="dashboard-card">
+        <div class="dashboard-user-profile">
+            <div class="user-avatar">
+                {{ username[0] | upper }}
+            </div>
+            <h3>{{ username }}</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Registered User</p>
+            
+            <div class="user-meta-info">
+                <div class="meta-row">
+                    <span class="meta-label">Email</span>
+                    <span class="meta-value" style="word-break: break-all;">{{ email }}</span>
+                </div>
+                <div class="meta-row">
+                    <span class="meta-label">Joined</span>
+                    <span class="meta-value">{{ created_at }}</span>
+                </div>
+                <div class="meta-row">
+                    <span class="meta-label">2FA Status</span>
+                    {% if two_factor_enabled %}
+                        <span class="security-badge badge-enabled">Enabled</span>
+                    {% else %}
+                        <span class="security-badge badge-disabled">Disabled</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Security Management Card -->
+    <div class="dashboard-card">
+        <h3 style="margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+            <!-- Shield SVG -->
+            <svg viewBox="0 0 24 24" style="width: 24px; height: 24px; fill: var(--color-primary);">
+                <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/>
+            </svg>
+            Security Settings
+        </h3>
+        
+        <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+            Enhance your account's security. By enabling Two-Factor Authentication (2FA), you will be prompted for an additional 6-digit one-time password from your authenticator app each time you sign in.
+        </p>
+
+        {% if two_factor_enabled %}
+            <div style="background-color: var(--color-success-light); border: 1px solid rgba(16, 185, 129, 0.2); padding: 1.25rem; border-radius: var(--border-radius-md); margin-bottom: 2rem;">
+                <h4 style="color: var(--color-success); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.25rem;">
+                    <!-- Check Circle SVG -->
+                    <svg viewBox="0 0 24 24" style="width: 20px; height: 20px; fill: currentColor;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                    2FA is Active
+                </h4>
+                <p style="font-size: 0.9rem; color: var(--text-secondary);">Your account is protected with Two-Factor Authentication. If you wish to disable this verification step, click below.</p>
+            </div>
+
+            <!-- State-changing action must use POST for security -->
+            <form action="{{ url_for('disable_2fa') }}" method="POST" onsubmit="return confirm('WARNING: Disabling Two-Factor Authentication reduces your account security. Are you sure you want to proceed?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger">Disable Two-Factor Authentication</button>
+            </form>
+        {% else %}
+            <div style="background-color: var(--color-warning-light); border: 1px solid rgba(245, 158, 11, 0.2); padding: 1.25rem; border-radius: var(--border-radius-md); margin-bottom: 2rem;">
+                <h4 style="color: var(--color-warning); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.25rem;">
+                    <!-- Alert Circle SVG -->
+                    <svg viewBox="0 0 24 24" style="width: 20px; height: 20px; fill: currentColor;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                    2FA is Inactive
+                </h4>
+                <p style="font-size: 0.9rem; color: var(--text-secondary);">We highly recommend enabling 2FA to guard against unauthorized access, even in the event of password exposure.</p>
+            </div>
+
+            <a href="{{ url_for('setup_2fa') }}" class="btn btn-primary">Enable Two-Factor Authentication</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
